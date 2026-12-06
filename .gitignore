@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets
+.env
+kaggle.json
+
+# Data and model artifacts
+data/
+*.csv
+!results/results.csv
+!tests/fixtures/*.csv
+outputs/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.zip
+
+# Tools
+graphify-out/
