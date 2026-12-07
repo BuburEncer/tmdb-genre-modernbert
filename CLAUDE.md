@@ -4,7 +4,7 @@ Multi-label genre classification (18 genres) on TMDB 5000 with ModernBERT-base.
 Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (design spec).
 
 ## Stack
-- Kaggle notebooks only (GPU T4 for training); no local Python package
+- Kaggle notebooks only (any Kaggle GPU for training; the GPU name is logged); no local Python package
 - transformers >=5.0,<6 and iterative-stratification 0.1.9 installed in the first notebook cell;
   torch, pandas, scikit-learn, matplotlib, seaborn from the Kaggle image
 - Kaggle CLI locally to push and run notebooks
