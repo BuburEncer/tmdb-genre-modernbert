@@ -1,0 +1,17 @@
+{
+  "id": "ibnuqayyim/tmdb-genre-eda",
+  "title": "TMDB Genre EDA",
+  "code_file": "01_eda.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "tmdb/tmdb-movie-metadata"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
