@@ -4,25 +4,28 @@ Multi-label genre classification (18 genres) on TMDB 5000 with ModernBERT-base.
 Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (design spec).
 
 ## Stack
-- Python 3.13 locally, Kaggle image Python for training (GPU T4)
-- PyTorch >=2.4, transformers >=5.0,<6 (HF Trainer), pandas, scikit-learn,
-  iterative-stratification 0.1.9, PyYAML, matplotlib/seaborn, pytest
-- Dependencies: pip + requirements.txt
+- Kaggle notebooks only (GPU T4 for training); no local Python package
+- transformers >=5.0,<6 and iterative-stratification 0.1.9 installed in the first notebook cell;
+  torch, pandas, scikit-learn, matplotlib, seaborn from the Kaggle image
+- Kaggle CLI locally to push and run notebooks
 
 ## Commands
-- Install: `pip install -r requirements.txt`
-- Test: `pytest` (skip slow tokenizer tests: `pytest -m "not slow"`)
+- Run EDA: `kaggle kernels push -p notebooks/eda`
+- Run training: `kaggle kernels push -p notebooks/modernbert`
+- Status: `kaggle kernels status ibnuqayyim/tmdb-genre-modernbert`
+- Fetch outputs: `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/`
 
 ## Layout
-- src/genre/: data.py, split.py, metrics.py, train_utils.py (all logic lives here)
-- configs/: YAML hyperparameters; splits/split_v1.json: committed split indices
-- notebooks/: 01_eda.ipynb, 02_modernbert.ipynb (thin: call src/, plot, log)
-- results/results.csv: one row per run (metrics, config, seed, data hash, lib versions)
-- tests/: pytest, small hand-made fixtures in tests/fixtures/
+- notebooks/eda/: 01_eda.ipynb + kernel-metadata.json
+- notebooks/modernbert/: 02_modernbert.ipynb + kernel-metadata.json
+- splits/split_v1.json: split ids from the first full run (committed)
+- results/results.csv: one row per run (metrics, CONFIG, seed, data hash, split hash, lib versions)
 
 ## Rules
-- Raw data lives in data/ (gitignored); never commit CSVs, checkpoints or model weights.
-- Seed 42 everywhere; never regenerate splits/split_v1.json once committed.
+- Each notebook is self-contained; `kaggle kernels push` uploads only the notebook file.
+- Checks live in `assert` cells in the notebooks (no pytest). A run passes when its Kaggle status is complete.
+- Hyperparameters live in the `CONFIG` dict in the training notebook. Use `smoke=True` for a quick Kaggle check before a full run.
+- Never commit CSVs from data/, checkpoints, model weights or outputs/.
+- Seed 42 everywhere. The split hash printed by a run must match splits/split_v1.json.
 - Tune thresholds on validation only; touch the test set once per final run.
-- Training runs on Kaggle only; local runs are tests and EDA.
 - Docs in Indonesian, README in English, code/comments/commits in English.
