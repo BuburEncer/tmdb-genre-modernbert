@@ -9,14 +9,14 @@ Final project (UAS) for a Deep Learning course. The model predicts which of 18 g
 
 ## Results
 
-Test set, 707 movies. The final run is `modernbert-base-v2`. Both rows come from `results/results.csv`.
+Test set, 707 movies. The final run is `modernbert-base-v2` from Kaggle kernel version 23, the last row of `results/results.csv`.
 
 | Run | micro-F1 | macro-F1 | samples-F1 | mAP | Epochs trained (best) | GPU |
 |---|---|---|---|---|---|---|
-| `modernbert-base-v2` (final) | 0.6804 | 0.6141 | 0.6672 | 0.6747 | 9 (7) | Tesla T4 |
+| `modernbert-base-v2` (final) | 0.6748 | 0.6150 | 0.6638 | 0.6789 | 8 (6) | Tesla T4 |
 | `modernbert-base-v1` | 0.6856 | 0.6439 | 0.6712 | 0.6905 | 7 (5) | Tesla T4 |
 
-v1 used a threshold fallback that still let Western, Documentary and War pick thresholds from 12 to 22 validation movies. v2 fixes that rule. The two runs also trained for a different number of epochs, because training is not fully deterministic on GPU. v2 stays the final run even though its test scores are lower, since choosing a run by its test score would be tuning on the test set. Per-genre F1, error analysis and limitations are in [`docs/evaluation.md`](docs/evaluation.md) (in Indonesian).
+v1 used a threshold fallback that still let Western, Documentary and War pick thresholds from 12 to 22 validation movies. v2 fixes that rule. The two runs also trained for a different number of epochs, because training is not fully deterministic on GPU. v2 stays the final run even though its test scores are lower, since choosing a run by its test score would be tuning on the test set. The v2 configuration was run six times with the same model, hyperparameters and seed (kernel versions 10, 13, 17, 19, 20 and 23) while the notebook was cleaned up; test macro-F1 ranged from 0.606 to 0.624 across those runs. Version 23 is final because the committed notebook comes from it, not because of its score. It is also the first run with `full_determinism=True`. Per-genre F1, error analysis and limitations are in [`docs/evaluation.md`](docs/evaluation.md) (in Indonesian).
 
 ## Repository layout
 
@@ -53,7 +53,7 @@ kaggle kernels output <username>/tmdb-genre-eda -p outputs/eda
 kaggle kernels output <username>/tmdb-genre-modernbert -p outputs/modernbert
 ```
 
-The EDA run writes its figures to `figures/`. The training run writes `results_row.csv`, `split_v1.json` and `test_predictions.csv`, and a full run also saves the best model. Copy the row from `results_row.csv` into `results/results.csv` yourself. `outputs/` is gitignored.
+The EDA run writes its figures to `figures/`. The training run writes `results_row.csv`, `split_v1.json`, `test_predictions.csv` and three figures in `figures/` (training curves, threshold effect, per-genre test F1), and a full run also saves the best model. Copy the row from `results_row.csv` into `results/results.csv` yourself. `outputs/` is gitignored.
 
 The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and logs its name. Set `CONFIG['smoke'] = True` for a quick check on 64 movies per split and 1 epoch before a full run; a smoke run does not save the model.
 
@@ -67,4 +67,4 @@ The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and
   ```
 
 - Checks live in `assert` cells. A run passes when every cell finishes and the kernel status is `complete`.
-- Results can still differ slightly between runs and GPU types, because the training does not use `full_determinism`.
+- Training uses `full_determinism=True`, so a rerun on the same GPU type should give the same numbers. Earlier runs without it moved test macro-F1 by up to about 0.02. Results can still differ between GPU types.
