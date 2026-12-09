@@ -67,4 +67,4 @@ The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and
   ```
 
 - Checks live in `assert` cells. A run passes when every cell finishes and the kernel status is `complete`.
-- Training uses `full_determinism=True`, so a rerun on the same GPU type should give the same numbers. Earlier runs without it moved test macro-F1 by up to about 0.02. Results can still differ between GPU types.
+- Training uses `full_determinism=True`, so a rerun on the same GPU type should give the same numbers. This has not been confirmed with a second run. Earlier runs without it moved test macro-F1 by up to about 0.02. Results can still differ between GPU types.
