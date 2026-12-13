@@ -1,6 +1,6 @@
 # UAS Deep Learning: TMDB genre classification
 
-Multi-label genre classification (18 genres) on TMDB 5000 with ModernBERT-base.
+Multi-label genre classification (18 genres) on TMDB Movies v11 (Kaggle ibnuqayyim/tmdb-movies-v11, filtered to 76,689 films) with ModernBERT-base.
 Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (design spec).
 
 ## Stack
@@ -18,7 +18,7 @@ Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (des
 ## Layout
 - notebooks/eda/: 01_eda.ipynb + kernel-metadata.json
 - notebooks/modernbert/: 02_modernbert.ipynb + kernel-metadata.json
-- splits/split_v1.json: split ids from the first full run (committed)
+- splits/split_v2.json: split ids from the v11 smoke run (committed)
 - results/results.csv: one row per run (metrics, CONFIG, seed, data hash, split hash, lib versions)
 
 ## Rules
@@ -26,6 +26,6 @@ Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (des
 - Checks live in `assert` cells in the notebooks (no pytest). A run passes when its Kaggle status is complete.
 - Hyperparameters live in the `CONFIG` dict in the training notebook. Use `smoke=True` for a quick Kaggle check before a full run.
 - Never commit CSVs from data/, checkpoints, model weights or outputs/.
-- Seed 42 everywhere. The split hash printed by a run must match splits/split_v1.json.
+- Seed 42 everywhere. The split hash printed by a run must match splits/split_v2.json.
 - Tune thresholds on validation only; touch the test set once per final run.
 - Docs in Indonesian, README in English, code/comments/commits in English.

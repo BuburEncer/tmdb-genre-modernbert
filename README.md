@@ -2,24 +2,20 @@
 
 Final project (UAS) for a Deep Learning course. The model predicts which of 18 genres a movie belongs to, using only its text: title, tagline, overview and keywords. A movie can have several genres, so this is multi-label classification.
 
-- Data: [TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata), 4771 movies after preprocessing
+- Data: [TMDB Movies v11](https://www.kaggle.com/datasets/ibnuqayyim/tmdb-movies-v11) (1,538,765 rows, private Kaggle dataset). After filtering, 76,689 movies remain: unique `id`, non-empty overview and genres, not adult, `vote_count >= 10`, and the `TV Movie` label dropped
 - Model: `answerdotai/ModernBERT-base` fine-tuned with 18 sigmoid outputs and BCE loss, with `pos_weight = sqrt(neg/pos)` per genre so rare genres weigh more
-- Split: 70/15/15 with iterative stratification, seed 42 (3335 / 729 / 707 movies)
-- Per-genre thresholds are tuned on the validation set only; genres with fewer than 25 positive validation examples share one threshold tuned on their pooled predictions
+- Split: 70/15/15 with iterative stratification, seed 42 (53,743 / 11,471 / 11,475 movies)
+- Per-genre thresholds are tuned on the validation set only
 
 ## Results
 
-Test set, 707 movies. The final run is `modernbert-base-v3` from Kaggle kernel version 27, the last row of `results/results.csv`.
+Test set, 11,475 movies. The final run is `modernbert-base-v11` from Kaggle kernel version 31, the last row of `results/results.csv`.
 
 | Run | micro-F1 | macro-F1 | samples-F1 | mAP | Epochs trained (best) | GPU |
 |---|---|---|---|---|---|---|
-| `modernbert-base-v3` (final) | 0.6939 | 0.6594 | 0.6855 | 0.7068 | 7 (5) | Tesla T4 |
-| `modernbert-base-v2` | 0.6748 | 0.6150 | 0.6638 | 0.6789 | 8 (6) | Tesla T4 |
-| `modernbert-base-v1` | 0.6856 | 0.6439 | 0.6712 | 0.6905 | 7 (5) | Tesla T4 |
+| `modernbert-base-v11` | 0.6983 | 0.6775 | 0.7079 | 0.7216 | 5 (3) | Tesla T4 |
 
-v3 adds `pos_weight` to the loss and a shared threshold for the three rare genres (Documentary, War, Western). Both were chosen on the validation set before the test set was touched: validation macro-F1 after threshold tuning went from 0.6307 (v2) to 0.6519 with the shared threshold alone and to 0.6838 with both. Those experiment runs (`modernbert-base-v3-expA`, `-expB`) are in `results/results.csv` with empty test columns and a `val_macro_f1_tuned` value.
-
-v1 used a threshold fallback that still let Western, Documentary and War pick thresholds from 12 to 22 validation movies. v2 fixes that rule. The two runs also trained for a different number of epochs, because training is not fully deterministic on GPU. v2 kept that rule even though its test scores were lower, since choosing a run by its test score would be tuning on the test set. The v2 configuration was run six times with the same model, hyperparameters and seed (kernel versions 10, 13, 17, 19, 20 and 23) while the notebook was cleaned up; test macro-F1 ranged from 0.606 to 0.624 across those runs. Version 23 was the first run with `full_determinism=True`. Per-genre F1, error analysis and limitations are in [`docs/evaluation.md`](docs/evaluation.md) (in Indonesian).
+The full run took about 85 minutes on a T4. Validation loss rises after epoch 2 while validation macro-F1 stays flat around 0.67, so the checkpoint from epoch 3 is used. Earlier rows in `results/results.csv` come from the TMDB 5000 dataset; they use a different test set and are kept only as a log. Per-genre F1, error analysis and limitations are in [`docs/evaluation.md`](docs/evaluation.md) (in Indonesian).
 
 ## Repository layout
 
@@ -27,7 +23,7 @@ v1 used a threshold fallback that still let Western, Documentary and War pick th
 |---|---|
 | `notebooks/eda/` | `01_eda.ipynb` and its Kaggle kernel metadata |
 | `notebooks/modernbert/` | `02_modernbert.ipynb` (preprocessing, split, training, evaluation) and its Kaggle kernel metadata |
-| `splits/split_v1.json` | Movie ids for each split, committed from the first full run |
+| `splits/split_v2.json` | Movie ids for each split, committed from the v11 smoke run |
 | `results/results.csv` | One row per run: test metrics, config, seed, data and split hashes, library versions |
 | `docs/` | PRD, design, evaluation report and tickets (in Indonesian) |
 | `uas_genre_modernbert.pptx` | Presentation slides (in Indonesian) |
@@ -56,9 +52,9 @@ kaggle kernels output <username>/tmdb-genre-eda -p outputs/eda
 kaggle kernels output <username>/tmdb-genre-modernbert -p outputs/modernbert
 ```
 
-The EDA run writes its figures to `figures/`. The training run writes `results_row.csv`, `split_v1.json`, `test_predictions.csv` and three figures in `figures/` (training curves, threshold effect, per-genre test F1), and a full run also saves the best model. Copy the row from `results_row.csv` into `results/results.csv` yourself. `outputs/` is gitignored.
+The EDA run writes its figures to `figures/`. The training run writes `results_row.csv`, `split_v2.json`, `test_predictions.csv` and three figures in `figures/` (training curves, threshold effect, per-genre test F1), and a full run also saves the best model. Copy the row from `results_row.csv` into `results/results.csv` yourself. `outputs/` is gitignored.
 
-The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and logs its name. Set `CONFIG['smoke'] = True` for a quick check on 64 movies per split and 1 epoch before a full run; a smoke run does not save the model.
+The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and logs its name. Set `CONFIG['smoke'] = True` for a quick check on 1,024 movies per split and 1 epoch before a full run; a smoke run prints an estimate of the full run time and does not save the model. With `CONFIG['split_sha256'] = None`, only a smoke run is allowed: it writes the split file, which you commit before setting the hash for a full run.
 
 ## Reproducibility
 
@@ -66,8 +62,8 @@ The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and
 - The notebook rebuilds the split with seed 42 and asserts that its SHA-256 matches `CONFIG['split_sha256']`. That value must equal the hash of the committed split file:
 
   ```bash
-  sha256sum splits/split_v1.json
+  sha256sum splits/split_v2.json
   ```
 
 - Checks live in `assert` cells. A run passes when every cell finishes and the kernel status is `complete`.
-- Training uses `full_determinism=True` (set in `CONFIG`). A rerun on a Tesla T4 reproduced every per-epoch validation number exactly (kernels 23 and 25, and kernels 26 and 27). Earlier runs without it moved test macro-F1 by up to about 0.02. Results can still differ between GPU types.
+- Training uses `full_determinism=True` (set in `CONFIG`). On the earlier TMDB 5000 runs, a rerun on a Tesla T4 reproduced every per-epoch validation number exactly. Results can still differ between GPU types.
