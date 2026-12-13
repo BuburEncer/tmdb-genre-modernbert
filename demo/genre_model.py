@@ -1,5 +1,9 @@
 """Genre prediction helpers for the Streamlit demo. No Streamlit imports here."""
+import csv
+import json
 from pathlib import Path
+
+import numpy as np
 
 MAX_LENGTH = 224
 RUN_NAME = 'modernbert-base-v11'
@@ -20,3 +24,21 @@ def build_text(title, tagline, overview, keywords):
     parts = [title, tagline, overview, ', '.join(split_list(keywords))]
     return '. '.join(p.strip().rstrip('.') for p in parts
                      if isinstance(p, str) and p.strip())
+
+
+def load_thresholds(labels, results_csv=RESULTS_CSV, run_name=RUN_NAME):
+    # Per-genre thresholds tuned on validation, logged by the training notebook
+    with open(results_csv, encoding='utf-8', newline='') as f:
+        rows = [r for r in csv.DictReader(f) if r['run_name'] == run_name]
+    if not rows:
+        raise ValueError(f'no row with run_name {run_name!r} in {results_csv}')
+    thresholds = json.loads(rows[-1]['thresholds'])
+    if set(thresholds) != set(labels):
+        diff = sorted(set(thresholds) ^ set(labels))
+        raise ValueError(f'threshold genres do not match model labels: {diff}')
+    return np.array([thresholds[g] for g in labels])
+
+
+def pick_genres(probs, thresholds, labels):
+    # Same rule as the notebook: p >= threshold
+    return [g for g, p, t in zip(labels, probs, thresholds) if p >= t]
