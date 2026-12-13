@@ -8,12 +8,15 @@ Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (des
 - transformers >=5.0,<6 and iterative-stratification 0.1.9 installed in the first notebook cell;
   torch, pandas, scikit-learn, matplotlib, seaborn from the Kaggle image
 - Kaggle CLI locally to push and run notebooks
+- demo/: local Streamlit app (uv venv in demo/.venv, CPU torch); the only code that runs outside Kaggle
 
 ## Commands
 - Run EDA: `kaggle kernels push -p notebooks/eda`
 - Run training: `kaggle kernels push -p notebooks/modernbert`
 - Status: `kaggle kernels status ibnuqayyim/tmdb-genre-modernbert`
 - Fetch outputs: `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/`
+- Demo (model in outputs/modernbert/model): `cd demo && uv run streamlit run app.py`
+- Demo tests: `cd demo && uv run pytest`
 
 ## Layout
 - notebooks/eda/: 01_eda.ipynb + kernel-metadata.json
@@ -23,7 +26,7 @@ Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (des
 
 ## Rules
 - Each notebook is self-contained; `kaggle kernels push` uploads only the notebook file.
-- Checks live in `assert` cells in the notebooks (no pytest). A run passes when its Kaggle status is complete.
+- Notebook checks live in `assert` cells; a run passes when its Kaggle status is complete. demo/ uses pytest.
 - Hyperparameters live in the `CONFIG` dict in the training notebook. Use `smoke=True` for a quick Kaggle check before a full run.
 - Never commit CSVs from data/, checkpoints, model weights or outputs/.
 - Seed 42 everywhere. The split hash printed by a run must match splits/split_v2.json.

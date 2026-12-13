@@ -26,6 +26,7 @@ The full run took about 85 minutes on a T4. Validation loss rises after epoch 2 
 | `splits/split_v2.json` | Movie ids for each split, committed from the v11 smoke run |
 | `results/results.csv` | One row per run: test metrics, config, seed, data and split hashes, library versions |
 | `docs/` | PRD, design, evaluation report and tickets (in Indonesian) |
+| `demo/` | Local Streamlit demo, its tests and five example movies |
 | `uas_genre_modernbert.pptx` | Presentation slides (in Indonesian) |
 
 ## Running the notebooks on Kaggle
@@ -55,6 +56,25 @@ kaggle kernels output <username>/tmdb-genre-modernbert -p outputs/modernbert
 The EDA run writes its figures to `figures/`. The training run writes `results_row.csv`, `split_v2.json`, `test_predictions.csv` and three figures in `figures/` (training curves, threshold effect, per-genre test F1), and a full run also saves the best model. Copy the row from `results_row.csv` into `results/results.csv` yourself. `outputs/` is gitignored.
 
 The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and logs its name. Set `CONFIG['smoke'] = True` for a quick check on 1,024 movies per split and 1 epoch before a full run; a smoke run prints an estimate of the full run time and does not save the model. With `CONFIG['split_sha256'] = None`, only a smoke run is allowed: it writes the split file, which you commit before setting the hash for a full run.
+
+## Running the demo
+
+`demo/` holds a local Streamlit app. Type a title, tagline, overview and keywords, or click one of five test-set movies, and it shows the predicted genres and the probability of all 18 genres next to each genre's threshold. It runs on CPU and needs [uv](https://docs.astral.sh/uv/).
+
+Download the trained model once, from the repository root:
+
+```bash
+kaggle kernels output <username>/tmdb-genre-modernbert -p outputs/modernbert
+```
+
+Then start the app:
+
+```bash
+cd demo
+uv run streamlit run app.py
+```
+
+Set `MODEL_DIR` to load the model from another folder. Run the tests with `uv run pytest` inside `demo/`; the model tests are skipped when the model is not downloaded. The model was trained on English text, so an Indonesian synopsis still gets a prediction, but a much less reliable one.
 
 ## Reproducibility
 
