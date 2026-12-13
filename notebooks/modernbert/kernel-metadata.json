@@ -9,7 +9,7 @@
   "enable_tpu": "false",
   "enable_internet": "true",
   "dataset_sources": [
-    "tmdb/tmdb-movie-metadata"
+    "ibnuqayyim/tmdb-movies-v11"
   ],
   "competition_sources": [],
   "kernel_sources": [],
