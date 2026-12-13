@@ -7,7 +7,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from genre_model import DEFAULT_MODEL_DIR, GenreModel, build_text, pick_genres
+from genre_model import DEFAULT_MODEL_DIR, GenreModel, ThresholdError, build_text, pick_genres
 
 EXAMPLES = json.loads((Path(__file__).parent / 'examples.json').read_text(encoding='utf-8'))
 FIELDS = ['title', 'tagline', 'overview', 'keywords']
@@ -62,9 +62,9 @@ model_dir = Path(os.environ.get('MODEL_DIR', DEFAULT_MODEL_DIR))
 try:
     model = load_model(str(model_dir))
 except FileNotFoundError:
-    st.error(f'Model tidak ditemukan di `{model_dir}`. Unduh dulu dari root repo:\n\n`{DOWNLOAD_CMD}`')
+    st.error(f'Model tidak ditemukan atau tidak lengkap di `{model_dir}`. Unduh dulu dari root repo:\n\n`{DOWNLOAD_CMD}`')
     st.stop()
-except ValueError as e:
+except ThresholdError as e:
     st.error(f'Threshold tidak cocok dengan model: {e}')
     st.stop()
 

@@ -15,7 +15,8 @@ Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (des
 - Run training: `kaggle kernels push -p notebooks/modernbert`
 - Status: `kaggle kernels status ibnuqayyim/tmdb-genre-modernbert`
 - Fetch outputs: `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/`
-- Demo (model in outputs/modernbert/model): `cd demo && uv run streamlit run app.py`
+- Demo model: `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/modernbert` (the demo expects outputs/modernbert/model; the latest kernel version must be the v11 full run, kernel 31)
+- Demo: `cd demo && uv run streamlit run app.py`
 - Demo tests: `cd demo && uv run pytest`
 
 ## Layout

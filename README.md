@@ -74,7 +74,7 @@ cd demo
 uv run streamlit run app.py
 ```
 
-Set `MODEL_DIR` to load the model from another folder. Run the tests with `uv run pytest` inside `demo/`; the model tests are skipped when the model is not downloaded. The model was trained on English text, so an Indonesian synopsis still gets a prediction, but a much less reliable one.
+`kaggle kernels output` always fetches the latest kernel version. The demo's thresholds belong to the `modernbert-base-v11` run (kernel version 31), so download the model while that is the latest full run, or keep a copy of that `model` folder. Set `MODEL_DIR` to load the model from another folder. Run the tests with `uv run pytest` inside `demo/`; the model tests are skipped when the model is not downloaded. The model was trained on English text, so an Indonesian synopsis still gets a prediction, but a much less reliable one.
 
 ## Reproducibility
 

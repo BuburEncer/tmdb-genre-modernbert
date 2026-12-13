@@ -12,6 +12,11 @@ RUN_NAME = 'modernbert-base-v11'
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RESULTS_CSV = REPO_ROOT / 'results' / 'results.csv'
 DEFAULT_MODEL_DIR = REPO_ROOT / 'outputs' / 'modernbert' / 'model'
+MODEL_FILES = ['config.json', 'model.safetensors', 'tokenizer.json', 'tokenizer_config.json']
+
+
+class ThresholdError(ValueError):
+    """Thresholds in results.csv are missing or do not fit the model labels."""
 
 
 def split_list(text):
@@ -33,11 +38,11 @@ def load_thresholds(labels, results_csv=RESULTS_CSV, run_name=RUN_NAME):
     with open(results_csv, encoding='utf-8', newline='') as f:
         rows = [r for r in csv.DictReader(f) if r['run_name'] == run_name]
     if not rows:
-        raise ValueError(f'no row with run_name {run_name!r} in {results_csv}')
+        raise ThresholdError(f'no row with run_name {run_name!r} in {results_csv}')
     thresholds = json.loads(rows[-1]['thresholds'])
     if set(thresholds) != set(labels):
         diff = sorted(set(thresholds) ^ set(labels))
-        raise ValueError(f'threshold genres do not match model labels: {diff}')
+        raise ThresholdError(f'threshold genres do not match model labels: {diff}')
     return np.array([thresholds[g] for g in labels])
 
 
@@ -51,6 +56,10 @@ class GenreModel:
         model_dir = Path(model_dir)
         if not (model_dir / 'config.json').exists():
             raise FileNotFoundError(f'model not found in {model_dir}')
+        # A partial download fails deep inside transformers with unrelated errors
+        missing = [f for f in MODEL_FILES if not (model_dir / f).exists()]
+        if missing:
+            raise FileNotFoundError(f'model files incomplete in {model_dir}, missing: {missing}')
         self.tokenizer = AutoTokenizer.from_pretrained(model_dir)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_dir).eval()
         id2label = self.model.config.id2label

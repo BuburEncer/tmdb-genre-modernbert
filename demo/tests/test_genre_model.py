@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from genre_model import (DEFAULT_MODEL_DIR, REPO_ROOT, GenreModel, build_text,
-                         load_thresholds, pick_genres)
+from genre_model import (DEFAULT_MODEL_DIR, REPO_ROOT, GenreModel, ThresholdError,
+                         build_text, load_thresholds, pick_genres)
 
 EXAMPLES = json.loads((Path(__file__).parent.parent / 'examples.json').read_text(encoding='utf-8'))
 MODEL_DIR = Path(os.environ.get('MODEL_DIR', DEFAULT_MODEL_DIR))
@@ -45,12 +45,12 @@ def test_load_thresholds_reads_v11_row():
 
 
 def test_load_thresholds_unknown_run():
-    with pytest.raises(ValueError, match='no row'):
+    with pytest.raises(ThresholdError, match='no row'):
         load_thresholds(LABELS, run_name='does-not-exist')
 
 
 def test_load_thresholds_label_mismatch():
-    with pytest.raises(ValueError, match='do not match'):
+    with pytest.raises(ThresholdError, match='do not match'):
         load_thresholds(LABELS[:-1])
 
 
@@ -103,3 +103,11 @@ def test_long_and_non_english_text(model):
         probs = model.predict(text)
         assert probs.shape == (18,)
         assert ((probs >= 0) & (probs <= 1)).all()
+
+
+@needs_model
+def test_model_dir_with_config_only(tmp_path):
+    # A partial download: config.json present, weights and tokenizer missing
+    (tmp_path / 'config.json').write_text((MODEL_DIR / 'config.json').read_text(encoding='utf-8'), encoding='utf-8')
+    with pytest.raises(FileNotFoundError, match='incomplete'):
+        GenreModel(tmp_path)
