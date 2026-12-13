@@ -1,7 +1,17 @@
+import json
+import os
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from genre_model import build_text, load_thresholds, pick_genres
+from genre_model import (DEFAULT_MODEL_DIR, REPO_ROOT, GenreModel, build_text,
+                         load_thresholds, pick_genres)
+
+EXAMPLES = json.loads((Path(__file__).parent.parent / 'examples.json').read_text(encoding='utf-8'))
+MODEL_DIR = Path(os.environ.get('MODEL_DIR', DEFAULT_MODEL_DIR))
+needs_model = pytest.mark.skipif(not (MODEL_DIR / 'config.json').exists(),
+                                 reason='model not downloaded')
 
 LABELS = ['Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary',
           'Drama', 'Family', 'Fantasy', 'History', 'Horror', 'Music', 'Mystery',
@@ -52,3 +62,44 @@ def test_pick_genres_threshold_is_inclusive():
 
 def test_pick_genres_can_return_nothing():
     assert pick_genres(np.array([0.1, 0.2]), np.array([0.5, 0.5]), ['a', 'b']) == []
+
+
+def test_examples_are_test_films():
+    test_ids = set(json.loads((REPO_ROOT / 'splits' / 'split_v2.json').read_text())['test'])
+    assert len(EXAMPLES) == 5
+    for ex in EXAMPLES:
+        assert ex['id'] in test_ids, ex['title']
+        assert ex['overview'].strip() and ex['genres'] and ex['expected_pred']
+
+
+def test_model_dir_without_model(tmp_path):
+    with pytest.raises(FileNotFoundError, match='model not found'):
+        GenreModel(tmp_path)
+
+
+@pytest.fixture(scope='module')
+def model():
+    return GenreModel(MODEL_DIR)
+
+
+@needs_model
+def test_model_labels(model):
+    assert model.labels == LABELS
+    assert model.thresholds.shape == (18,)
+
+
+@needs_model
+def test_examples_match_kaggle_predictions(model):
+    for ex in EXAMPLES:
+        text = build_text(ex['title'], ex['tagline'], ex['overview'], ex['keywords'])
+        assert pick_genres(model.predict(text), model.thresholds, model.labels) == ex['expected_pred'], ex['title']
+
+
+@needs_model
+def test_long_and_non_english_text(model):
+    long_text = 'A detective hunts a killer in a rainy city. ' * 200
+    indo = 'Seorang detektif memburu pembunuh berantai di kota yang selalu hujan.'
+    for text in (long_text, indo):
+        probs = model.predict(text)
+        assert probs.shape == (18,)
+        assert ((probs >= 0) & (probs <= 1)).all()

@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 
 import numpy as np
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 MAX_LENGTH = 224
 RUN_NAME = 'modernbert-base-v11'
@@ -42,3 +44,21 @@ def load_thresholds(labels, results_csv=RESULTS_CSV, run_name=RUN_NAME):
 def pick_genres(probs, thresholds, labels):
     # Same rule as the notebook: p >= threshold
     return [g for g, p, t in zip(labels, probs, thresholds) if p >= t]
+
+
+class GenreModel:
+    def __init__(self, model_dir=DEFAULT_MODEL_DIR):
+        model_dir = Path(model_dir)
+        if not (model_dir / 'config.json').exists():
+            raise FileNotFoundError(f'model not found in {model_dir}')
+        self.tokenizer = AutoTokenizer.from_pretrained(model_dir)
+        self.model = AutoModelForSequenceClassification.from_pretrained(model_dir).eval()
+        id2label = self.model.config.id2label
+        self.labels = [id2label[i] for i in range(len(id2label))]
+        self.thresholds = load_thresholds(self.labels)
+
+    @torch.no_grad()
+    def predict(self, text):
+        # Sigmoid per genre: each genre is a yes/no decision
+        enc = self.tokenizer(text, truncation=True, max_length=MAX_LENGTH, return_tensors='pt')
+        return torch.sigmoid(self.model(**enc).logits[0]).numpy()

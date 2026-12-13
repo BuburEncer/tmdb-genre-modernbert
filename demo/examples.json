@@ -1,0 +1,86 @@
+[
+  {
+    "id": 299534,
+    "title": "Avengers: Endgame",
+    "tagline": "Avenge the fallen.",
+    "overview": "After the devastating events of Avengers: Infinity War, the universe is in ruins due to the efforts of the Mad Titan, Thanos. With the help of remaining allies, the Avengers must assemble once more in order to undo Thanos' actions and restore order to the universe once and for all, no matter what consequences may be in store.",
+    "keywords": "superhero, time travel, space travel, time machine, based on comic, sequel, alien invasion, superhero team, marvel cinematic universe (mcu), alternate timeline, father daughter relationship, sister sister relationship",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Science Fiction"
+    ],
+    "expected_pred": [
+      "Action",
+      "Adventure",
+      "Science Fiction"
+    ]
+  },
+  {
+    "id": 675,
+    "title": "Harry Potter and the Order of the Phoenix",
+    "tagline": "Evil Must Be Confronted.",
+    "overview": "Returning for his fifth year of study at Hogwarts, Harry is stunned to find that his warnings about the return of Lord Voldemort have been ignored. Left with no choice, Harry takes matters into his own hands, training a small group of students to defend themselves against the dark arts.",
+    "keywords": "witch, dying and death, court, magic, prophecy, loss of loved one, professor, supernatural, child hero, school of witchcraft, black magic, sorcery, occult, wizard, christmas, scholar, mystical land, ministry, based on young adult novel, wizarding world",
+    "genres": [
+      "Adventure",
+      "Fantasy"
+    ],
+    "expected_pred": [
+      "Adventure",
+      "Fantasy"
+    ]
+  },
+  {
+    "id": 281957,
+    "title": "The Revenant",
+    "tagline": "(n. One who has returned, as if from the dead.)",
+    "overview": "In the 1820s, a frontiersman, Hugh Glass, sets out on a path of vengeance against those who left him for dead after a bear mauling.",
+    "keywords": "rape, based on novel or book, parent child relationship, winter, child murder, mountain, grizzly bear, wilderness, gore, native american, forest, based on true story, liar, fur trapping, frontier, remake, revenge, survival, murder, bear, snow, scalping, nature, wild west, bear attack, indian attack, dead horse, starvation, 19th century, wolves",
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Western"
+    ],
+    "expected_pred": [
+      "Adventure",
+      "Drama",
+      "Western"
+    ]
+  },
+  {
+    "id": 807,
+    "title": "Se7en",
+    "tagline": "Seven deadly sins. Seven ways to die.",
+    "overview": "Two homicide detectives are on a desperate hunt for a serial killer whose crimes are based on the \"seven deadly sins\" in this dark and haunting film that takes viewers from the tortured remains of one victim to the next. The seasoned Det. Sommerset researches each sin in an effort to get inside the killer's mind, while his novice partner, Mills, scoffs at his efforts to unravel the case.",
+    "keywords": "drug dealer, rage and hate, police, s.w.a.t., sadism, self-fulfilling prophecy, psychopath, detective, rain, investigation, pension, evisceration, pride and vanity, immoderateness, insomnia, murder, serial killer, religion, seven deadly sins, depravity, neo-noir",
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "expected_pred": [
+      "Crime",
+      "Horror",
+      "Mystery",
+      "Thriller"
+    ]
+  },
+  {
+    "id": 475557,
+    "title": "Joker",
+    "tagline": "Put on a happy face.",
+    "overview": "During the 1980s, a failed stand-up comedian is driven insane and turns to a life of crime and chaos in Gotham City while becoming an infamous psychopathic crime figure.",
+    "keywords": "dream, street gang, society, psychopath, clown, villain, based on comic, murder, psychological thriller, criminal mastermind, mental illness, anarchy, character study, clown makeup, subway train, social realism, supervillain, tv host, 1980s, mother son relationship, origin story, falling into madness, depressing",
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "expected_pred": [
+      "Crime",
+      "Horror",
+      "Thriller"
+    ]
+  }
+]
