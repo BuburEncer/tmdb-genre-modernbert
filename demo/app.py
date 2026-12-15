@@ -75,7 +75,8 @@ for col, example in zip(st.columns(len(EXAMPLES)), EXAMPLES):
 st.text_input('Judul', key='title', on_change=clear_example)
 st.text_input('Tagline', key='tagline', on_change=clear_example)
 st.text_area('Sinopsis (wajib)', key='overview', height=150, on_change=clear_example)
-st.text_input('Keywords (pisahkan dengan koma)', key='keywords', on_change=clear_example)
+st.text_input('Keywords (opsional, pisahkan dengan koma)', key='keywords', on_change=clear_example,
+              help='Boleh dikosongkan. Keywords bisa dilihat di halaman film di themoviedb.org.')
 
 # Predict only on a button or example click; editing a field must not re-run the model
 run = st.button('Tebak genre', type='primary') or st.session_state.pop('run', False)
