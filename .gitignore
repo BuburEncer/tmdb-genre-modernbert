@@ -25,3 +25,4 @@ checkpoints/
 # Tools
 graphify-out/
 ~$*
+.playwright-cli/
