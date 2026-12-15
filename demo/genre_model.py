@@ -35,11 +35,19 @@ def build_text(title, tagline, overview, keywords):
 
 def load_thresholds(labels, results_csv=RESULTS_CSV, run_name=RUN_NAME):
     # Per-genre thresholds tuned on validation, logged by the training notebook
-    with open(results_csv, encoding='utf-8', newline='') as f:
-        rows = [r for r in csv.DictReader(f) if r['run_name'] == run_name]
-    if not rows:
-        raise ThresholdError(f'no row with run_name {run_name!r} in {results_csv}')
-    thresholds = json.loads(rows[-1]['thresholds'])
+    # Wrap file and format errors so the app shows a threshold error, not a missing-model one
+    try:
+        with open(results_csv, encoding='utf-8', newline='') as f:
+            rows = [r for r in csv.DictReader(f) if r['run_name'] == run_name]
+        if not rows:
+            raise ThresholdError(f'no row with run_name {run_name!r} in {results_csv}')
+        thresholds = json.loads(rows[-1]['thresholds'])
+    except FileNotFoundError:
+        raise ThresholdError(f'{results_csv} not found') from None
+    except KeyError as e:
+        raise ThresholdError(f'column {e} missing in {results_csv}') from None
+    except json.JSONDecodeError as e:
+        raise ThresholdError(f'thresholds of {run_name!r} are not valid JSON: {e}') from None
     if set(thresholds) != set(labels):
         diff = sorted(set(thresholds) ^ set(labels))
         raise ThresholdError(f'threshold genres do not match model labels: {diff}')

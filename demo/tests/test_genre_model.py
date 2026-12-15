@@ -54,6 +54,25 @@ def test_load_thresholds_label_mismatch():
         load_thresholds(LABELS[:-1])
 
 
+def test_load_thresholds_missing_csv(tmp_path):
+    with pytest.raises(ThresholdError, match='not found'):
+        load_thresholds(LABELS, results_csv=tmp_path / 'results.csv')
+
+
+def test_load_thresholds_bad_json(tmp_path):
+    csv_path = tmp_path / 'results.csv'
+    csv_path.write_text('run_name,thresholds\nmodernbert-base-v11,{broken\n', encoding='utf-8')
+    with pytest.raises(ThresholdError, match='not valid JSON'):
+        load_thresholds(LABELS, results_csv=csv_path)
+
+
+def test_load_thresholds_missing_column(tmp_path):
+    csv_path = tmp_path / 'results.csv'
+    csv_path.write_text('run_name\nmodernbert-base-v11\n', encoding='utf-8')
+    with pytest.raises(ThresholdError, match='column'):
+        load_thresholds(LABELS, results_csv=csv_path)
+
+
 def test_pick_genres_threshold_is_inclusive():
     probs = np.array([0.5, 0.49, 0.9])
     thresholds = np.array([0.5, 0.5, 0.95])

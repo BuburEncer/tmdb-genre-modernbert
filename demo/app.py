@@ -65,7 +65,7 @@ except FileNotFoundError:
     st.error(f'Model tidak ditemukan atau tidak lengkap di `{model_dir}`. Unduh dulu dari root repo:\n\n`{DOWNLOAD_CMD}`')
     st.stop()
 except ThresholdError as e:
-    st.error(f'Threshold tidak cocok dengan model: {e}')
+    st.error(f'Threshold tidak bisa dipakai (dibaca dari `results/results.csv`): {e}')
     st.stop()
 
 st.subheader('Contoh dari data uji')
@@ -77,10 +77,10 @@ st.text_input('Tagline', key='tagline', on_change=clear_example)
 st.text_area('Sinopsis (wajib)', key='overview', height=150, on_change=clear_example)
 st.text_input('Keywords (pisahkan dengan koma)', key='keywords', on_change=clear_example)
 
-if st.button('Tebak genre', type='primary'):
-    st.session_state['run'] = True
+# Predict only on a button or example click; editing a field must not re-run the model
+run = st.button('Tebak genre', type='primary') or st.session_state.pop('run', False)
 
-if st.session_state.get('run'):
+if run:
     values = [st.session_state.get(field, '') for field in FIELDS]
     if not values[2].strip():
         st.warning('Isi sinopsis dulu.')
