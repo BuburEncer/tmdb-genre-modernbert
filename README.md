@@ -25,9 +25,8 @@ The full run took about 85 minutes on a T4. Validation loss rises after epoch 2 
 | `notebooks/modernbert/` | `02_modernbert.ipynb` (preprocessing, split, training, evaluation) and its Kaggle kernel metadata |
 | `splits/split_v2.json` | Movie ids for each split, committed from the v11 smoke run |
 | `results/results.csv` | One row per run: test metrics, config, seed, data and split hashes, library versions |
-| `docs/` | PRD, design, evaluation report and tickets (in Indonesian) |
+| `docs/evaluation.md` | Evaluation report (in Indonesian) |
 | `demo/` | Local Streamlit demo, its tests and five example movies |
-| `uas_genre_modernbert.pptx` | Presentation slides (in Indonesian) |
 
 ## Running the notebooks on Kaggle
 
