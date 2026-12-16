@@ -2,6 +2,8 @@
 
 Final project (UAS) for a Deep Learning course. The model predicts which of 18 genres a movie belongs to, using only its text: title, tagline, overview and keywords. A movie can have several genres, so this is multi-label classification.
 
+**Live demo:** https://guess-the-film-genre.streamlit.app/ (after 12 hours without visitors the app sleeps; click the wake-up button and wait a minute or two)
+
 - Data: [TMDB Movies v11](https://www.kaggle.com/datasets/ibnuqayyim/tmdb-movies-v11) (1,538,765 rows). This Kaggle dataset is private, so the link only works for its owner; the `data_sha256` column in `results/results.csv` pins the exact CSV file. After filtering, 76,689 movies remain: unique `id`, non-empty overview and genres, not adult, `vote_count >= 10`, and the `TV Movie` label dropped
 - Model: `answerdotai/ModernBERT-base` fine-tuned with 18 sigmoid outputs and BCE loss, with `pos_weight = sqrt(neg/pos)` per genre so rare genres weigh more
 - Split: 70/15/15 with iterative stratification, seed 42 (53,743 / 11,471 / 11,475 movies)
@@ -58,7 +60,7 @@ The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and
 
 ## Running the demo
 
-`demo/` holds a Streamlit app. Type a title, tagline, overview and keywords, or click one of five test-set movies, and it shows the predicted genres and the probability of all 18 genres next to each genre's threshold. It runs on CPU and needs [uv](https://docs.astral.sh/uv/).
+`demo/` holds a Streamlit app. Type a title, tagline, overview and keywords, or click one of five test-set movies, and it shows the predicted genres and the probability of all 18 genres next to each genre's threshold. It runs on CPU and needs [uv](https://docs.astral.sh/uv/). The same app runs online at https://guess-the-film-genre.streamlit.app/.
 
 ```bash
 cd demo
