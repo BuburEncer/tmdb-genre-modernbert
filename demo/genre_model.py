@@ -13,6 +13,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RESULTS_CSV = REPO_ROOT / 'results' / 'results.csv'
 DEFAULT_MODEL_DIR = REPO_ROOT / 'outputs' / 'modernbert' / 'model'
 MODEL_FILES = ['config.json', 'model.safetensors', 'tokenizer.json', 'tokenizer_config.json']
+# Same weights as outputs/modernbert/model, for hosts without the Kaggle outputs
+HF_REPO_ID = 'BuburEncer/tmdb-genre-modernbert'
 
 
 class ThresholdError(ValueError):
@@ -52,6 +54,19 @@ def load_thresholds(labels, results_csv=RESULTS_CSV, run_name=RUN_NAME):
         diff = sorted(set(thresholds) ^ set(labels))
         raise ThresholdError(f'threshold genres do not match model labels: {diff}')
     return np.array([thresholds[g] for g in labels])
+
+
+def resolve_model_dir(model_dir, repo_id=HF_REPO_ID, download=None):
+    # Local model wins; otherwise fetch the model files from the Hub (cached after the first run)
+    model_dir = Path(model_dir)
+    if (model_dir / 'config.json').exists():
+        return model_dir
+    if download is None:
+        from huggingface_hub import snapshot_download as download
+    try:
+        return Path(download(repo_id=repo_id, allow_patterns=MODEL_FILES))
+    except Exception as e:
+        raise FileNotFoundError(f'model not found in {model_dir} and download from {repo_id} failed: {e}') from e
 
 
 def pick_genres(probs, thresholds, labels):

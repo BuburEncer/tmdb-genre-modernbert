@@ -5,6 +5,7 @@ description = "Local Streamlit demo for the TMDB genre classifier"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "altair>=5",
+    "huggingface-hub>=1",
     "pandas>=2",
     "streamlit>=1.46",
     "torch>=2.6",

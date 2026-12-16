@@ -7,7 +7,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from genre_model import DEFAULT_MODEL_DIR, GenreModel, ThresholdError, build_text, pick_genres
+from genre_model import (DEFAULT_MODEL_DIR, GenreModel, ThresholdError, build_text, pick_genres,
+                         resolve_model_dir)
 
 EXAMPLES = json.loads((Path(__file__).parent / 'examples.json').read_text(encoding='utf-8'))
 FIELDS = ['title', 'tagline', 'overview', 'keywords']
@@ -16,7 +17,8 @@ DOWNLOAD_CMD = 'kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p output
 
 @st.cache_resource
 def load_model(model_dir):
-    return GenreModel(model_dir)
+    # Without a local model (e.g. Streamlit Community Cloud) the model comes from the Hub
+    return GenreModel(resolve_model_dir(model_dir))
 
 
 def fill_example(example):
@@ -61,8 +63,9 @@ st.write('ModernBERT-base yang dilatih pada film TMDB Movies v11. '
 model_dir = Path(os.environ.get('MODEL_DIR', DEFAULT_MODEL_DIR))
 try:
     model = load_model(str(model_dir))
-except FileNotFoundError:
-    st.error(f'Model tidak ditemukan atau tidak lengkap di `{model_dir}`. Unduh dulu dari root repo:\n\n`{DOWNLOAD_CMD}`')
+except FileNotFoundError as e:
+    st.error(f'Model tidak ditemukan atau tidak lengkap di `{model_dir}`, dan unduhan dari Hugging Face gagal. '
+             f'Cek koneksi internet, atau unduh model dari root repo:\n\n`{DOWNLOAD_CMD}`\n\nDetail: {e}')
     st.stop()
 except ThresholdError as e:
     st.error(f'Threshold tidak bisa dipakai (dibaca dari `results/results.csv`): {e}')

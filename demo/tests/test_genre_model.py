@@ -5,8 +5,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from genre_model import (DEFAULT_MODEL_DIR, REPO_ROOT, GenreModel, ThresholdError,
-                         build_text, load_thresholds, pick_genres)
+from genre_model import (DEFAULT_MODEL_DIR, HF_REPO_ID, MODEL_FILES, REPO_ROOT, GenreModel,
+                         ThresholdError, build_text, load_thresholds, pick_genres,
+                         resolve_model_dir)
 
 EXAMPLES = json.loads((Path(__file__).parent.parent / 'examples.json').read_text(encoding='utf-8'))
 MODEL_DIR = Path(os.environ.get('MODEL_DIR', DEFAULT_MODEL_DIR))
@@ -94,6 +95,34 @@ def test_examples_are_test_films():
 def test_model_dir_without_model(tmp_path):
     with pytest.raises(FileNotFoundError, match='model not found'):
         GenreModel(tmp_path)
+
+
+def test_resolve_model_dir_prefers_local(tmp_path):
+    (tmp_path / 'config.json').write_text('{}', encoding='utf-8')
+
+    def download(**kwargs):
+        raise AssertionError('Hub must not be called when the model is local')
+
+    assert resolve_model_dir(tmp_path, download=download) == tmp_path
+
+
+def test_resolve_model_dir_downloads_when_missing(tmp_path):
+    calls = []
+
+    def download(**kwargs):
+        calls.append(kwargs)
+        return str(tmp_path / 'snapshot')
+
+    assert resolve_model_dir(tmp_path / 'absent', download=download) == tmp_path / 'snapshot'
+    assert calls == [{'repo_id': HF_REPO_ID, 'allow_patterns': MODEL_FILES}]
+
+
+def test_resolve_model_dir_download_failure(tmp_path):
+    def download(**kwargs):
+        raise OSError('no network')
+
+    with pytest.raises(FileNotFoundError, match='download from .* failed: no network'):
+        resolve_model_dir(tmp_path / 'absent', download=download)
 
 
 @pytest.fixture(scope='module')
