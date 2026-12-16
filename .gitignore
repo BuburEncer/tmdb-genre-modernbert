@@ -23,7 +23,8 @@ checkpoints/
 *.zip
 
 # Project docs and slides stay local
-docs/
+docs/*
+!docs/evaluation.md
 *.pptx
 
 # Tools
