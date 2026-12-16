@@ -15,6 +15,8 @@ DEFAULT_MODEL_DIR = REPO_ROOT / 'outputs' / 'modernbert' / 'model'
 MODEL_FILES = ['config.json', 'model.safetensors', 'tokenizer.json', 'tokenizer_config.json']
 # Same weights as outputs/modernbert/model, for hosts without the Kaggle outputs
 HF_REPO_ID = 'BuburEncer/tmdb-genre-modernbert'
+# Hub commit of the modernbert-base-v11 weights; the thresholds in results.csv belong to them
+HF_REVISION = 'df4335a3355172c30abefe9ec8e82f247a4392d8'
 
 
 class ThresholdError(ValueError):
@@ -56,16 +58,17 @@ def load_thresholds(labels, results_csv=RESULTS_CSV, run_name=RUN_NAME):
     return np.array([thresholds[g] for g in labels])
 
 
-def resolve_model_dir(model_dir, repo_id=HF_REPO_ID, download=None):
-    # Local model wins; otherwise fetch the model files from the Hub (cached after the first run)
+def resolve_model_dir(model_dir, repo_id=HF_REPO_ID, revision=HF_REVISION, download=None):
+    # A complete local model wins; otherwise fetch the model files from the Hub
     model_dir = Path(model_dir)
-    if (model_dir / 'config.json').exists():
+    if all((model_dir / f).exists() for f in MODEL_FILES):
         return model_dir
-    if download is None:
-        from huggingface_hub import snapshot_download as download
     try:
-        return Path(download(repo_id=repo_id, allow_patterns=MODEL_FILES))
-    except Exception as e:
+        if download is None:
+            from huggingface_hub import snapshot_download as download
+        return Path(download(repo_id=repo_id, revision=revision, allow_patterns=MODEL_FILES))
+    # Hub and network errors are OSError subclasses; other errors are bugs and propagate
+    except (ImportError, OSError) as e:
         raise FileNotFoundError(f'model not found in {model_dir} and download from {repo_id} failed: {e}') from e
 
 

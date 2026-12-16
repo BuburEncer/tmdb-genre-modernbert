@@ -64,8 +64,8 @@ model_dir = Path(os.environ.get('MODEL_DIR', DEFAULT_MODEL_DIR))
 try:
     model = load_model(str(model_dir))
 except FileNotFoundError as e:
-    st.error(f'Model tidak ditemukan atau tidak lengkap di `{model_dir}`, dan unduhan dari Hugging Face gagal. '
-             f'Cek koneksi internet, atau unduh model dari root repo:\n\n`{DOWNLOAD_CMD}`\n\nDetail: {e}')
+    st.error(f'Model tidak bisa dimuat. Cek koneksi internet, atau unduh model dari root repo:\n\n'
+             f'`{DOWNLOAD_CMD}`\n\nDetail: {e}')
     st.stop()
 except ThresholdError as e:
     st.error(f'Threshold tidak bisa dipakai (dibaca dari `results/results.csv`): {e}')

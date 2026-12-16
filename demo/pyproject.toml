@@ -1,7 +1,7 @@
 [project]
 name = "tmdb-genre-demo"
 version = "0.1.0"
-description = "Local Streamlit demo for the TMDB genre classifier"
+description = "Streamlit demo for the TMDB genre classifier"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "altair>=5",

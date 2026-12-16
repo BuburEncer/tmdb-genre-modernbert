@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from genre_model import (DEFAULT_MODEL_DIR, HF_REPO_ID, MODEL_FILES, REPO_ROOT, GenreModel,
+from genre_model import (DEFAULT_MODEL_DIR, HF_REPO_ID, HF_REVISION, MODEL_FILES, REPO_ROOT, GenreModel,
                          ThresholdError, build_text, load_thresholds, pick_genres,
                          resolve_model_dir)
 
@@ -98,7 +98,8 @@ def test_model_dir_without_model(tmp_path):
 
 
 def test_resolve_model_dir_prefers_local(tmp_path):
-    (tmp_path / 'config.json').write_text('{}', encoding='utf-8')
+    for name in MODEL_FILES:
+        (tmp_path / name).write_text('{}', encoding='utf-8')
 
     def download(**kwargs):
         raise AssertionError('Hub must not be called when the model is local')
@@ -114,7 +115,23 @@ def test_resolve_model_dir_downloads_when_missing(tmp_path):
         return str(tmp_path / 'snapshot')
 
     assert resolve_model_dir(tmp_path / 'absent', download=download) == tmp_path / 'snapshot'
-    assert calls == [{'repo_id': HF_REPO_ID, 'allow_patterns': MODEL_FILES}]
+    # Pinned revision: the Hub weights must stay the v11 run the thresholds belong to
+    assert calls == [{'repo_id': HF_REPO_ID, 'revision': HF_REVISION, 'allow_patterns': MODEL_FILES}]
+
+
+def test_resolve_model_dir_downloads_when_local_is_partial(tmp_path):
+    # An interrupted Kaggle download leaves config.json without the weights
+    (tmp_path / 'config.json').write_text('{}', encoding='utf-8')
+    snapshot = tmp_path / 'snapshot'
+    assert resolve_model_dir(tmp_path, download=lambda **kwargs: str(snapshot)) == snapshot
+
+
+def test_resolve_model_dir_keeps_programming_errors(tmp_path):
+    def download(**kwargs):
+        raise TypeError('bad argument')
+
+    with pytest.raises(TypeError):
+        resolve_model_dir(tmp_path / 'absent', download=download)
 
 
 def test_resolve_model_dir_download_failure(tmp_path):
