@@ -18,7 +18,8 @@ Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (des
 - Status: `kaggle kernels status ibnuqayyim/tmdb-genre-modernbert`
 - Fetch outputs: `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/`
 - Demo model (optional, else the Hub copy is used): `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/modernbert` (the latest kernel version must be the v11 full run, kernel 31)
-- Update the Hub model: `hf upload BuburEncer/tmdb-genre-modernbert outputs/modernbert/model . --include "config.json" --include "model.safetensors" --include "tokenizer*.json"`
+- Update the Hub model: `hf upload BuburEncer/tmdb-genre-modernbert outputs/modernbert/model . --include "config.json" --include "model.safetensors" --include "tokenizer*.json"`,
+  then set HF_REVISION in demo/genre_model.py to the new commit (thresholds in results.csv must match the weights)
 - Demo: `cd demo && uv run streamlit run app.py`
 - Demo tests: `cd demo && uv run pytest`
 

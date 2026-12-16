@@ -65,7 +65,9 @@ cd demo
 uv run streamlit run app.py
 ```
 
-The app loads the model from `outputs/modernbert/model` when that folder exists. Otherwise it downloads the same model from the Hugging Face model repo [`BuburEncer/tmdb-genre-modernbert`](https://huggingface.co/BuburEncer/tmdb-genre-modernbert) on the first run (about 600 MB, cached afterwards). Set `MODEL_DIR` to load the model from another folder.
+The app loads the model from `outputs/modernbert/model` when that folder holds all four model files. Otherwise it downloads the same model from the Hugging Face model repo [`BuburEncer/tmdb-genre-modernbert`](https://huggingface.co/BuburEncer/tmdb-genre-modernbert), pinned to the commit of the `modernbert-base-v11` weights (about 600 MB, kept in the Hugging Face cache). Set `MODEL_DIR` to load the model from another folder.
+
+Run the tests with `uv run pytest` inside `demo/`; the model tests are skipped when the model is not downloaded. The model was trained on English text, so an Indonesian synopsis still gets a prediction, but a much less reliable one.
 
 To use the Kaggle output instead, download it from the repository root. `kaggle kernels output` always fetches the latest kernel version, and the demo's thresholds belong to the `modernbert-base-v11` run (kernel version 31), so download it while that is the latest full run:
 
@@ -79,7 +81,7 @@ kaggle kernels output <username>/tmdb-genre-modernbert -p outputs/modernbert
 2. On [share.streamlit.io](https://share.streamlit.io), create an app from the repository with main file `demo/app.py`, and pick Python 3.13 under Advanced settings.
 3. Community Cloud installs the packages from `demo/uv.lock`, and the app downloads the model from Hugging Face on its first start.
 
-Free apps sleep after 12 hours without visitors; the next visitor wakes the app with one click. Run the tests with `uv run pytest` inside `demo/`; the model tests are skipped when the model is not downloaded. The model was trained on English text, so an Indonesian synopsis still gets a prediction, but a much less reliable one.
+Free apps sleep after 12 hours without visitors; the next visitor wakes the app with one click. A wake-up or reboot starts with an empty cache, so the first prediction after it waits for the model download again.
 
 ## Reproducibility
 
