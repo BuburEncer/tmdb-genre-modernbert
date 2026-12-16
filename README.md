@@ -26,7 +26,7 @@ The full run took about 85 minutes on a T4. Validation loss rises after epoch 2 
 | `splits/split_v2.json` | Movie ids for each split, committed from the v11 smoke run |
 | `results/results.csv` | One row per run: test metrics, config, seed, data and split hashes, library versions |
 | `docs/evaluation.md` | Evaluation report (in Indonesian) |
-| `demo/` | Local Streamlit demo, its tests and five example movies |
+| `demo/` | Streamlit demo, its tests and five example movies |
 
 ## Running the notebooks on Kaggle
 
@@ -58,22 +58,28 @@ The training notebook runs on whichever Kaggle GPU is available (T4 or P100) and
 
 ## Running the demo
 
-`demo/` holds a local Streamlit app. Type a title, tagline, overview and keywords, or click one of five test-set movies, and it shows the predicted genres and the probability of all 18 genres next to each genre's threshold. It runs on CPU and needs [uv](https://docs.astral.sh/uv/).
-
-Download the trained model once, from the repository root:
-
-```bash
-kaggle kernels output <username>/tmdb-genre-modernbert -p outputs/modernbert
-```
-
-Then start the app:
+`demo/` holds a Streamlit app. Type a title, tagline, overview and keywords, or click one of five test-set movies, and it shows the predicted genres and the probability of all 18 genres next to each genre's threshold. It runs on CPU and needs [uv](https://docs.astral.sh/uv/).
 
 ```bash
 cd demo
 uv run streamlit run app.py
 ```
 
-`kaggle kernels output` always fetches the latest kernel version. The demo's thresholds belong to the `modernbert-base-v11` run (kernel version 31), so download the model while that is the latest full run, or keep a copy of that `model` folder. Set `MODEL_DIR` to load the model from another folder. Run the tests with `uv run pytest` inside `demo/`; the model tests are skipped when the model is not downloaded. The model was trained on English text, so an Indonesian synopsis still gets a prediction, but a much less reliable one.
+The app loads the model from `outputs/modernbert/model` when that folder exists. Otherwise it downloads the same model from the Hugging Face model repo [`BuburEncer/tmdb-genre-modernbert`](https://huggingface.co/BuburEncer/tmdb-genre-modernbert) on the first run (about 600 MB, cached afterwards). Set `MODEL_DIR` to load the model from another folder.
+
+To use the Kaggle output instead, download it from the repository root. `kaggle kernels output` always fetches the latest kernel version, and the demo's thresholds belong to the `modernbert-base-v11` run (kernel version 31), so download it while that is the latest full run:
+
+```bash
+kaggle kernels output <username>/tmdb-genre-modernbert -p outputs/modernbert
+```
+
+### Deploying to Streamlit Community Cloud
+
+1. Push this repository to GitHub.
+2. On [share.streamlit.io](https://share.streamlit.io), create an app from the repository with main file `demo/app.py`, and pick Python 3.13 under Advanced settings.
+3. Community Cloud installs the packages from `demo/uv.lock`, and the app downloads the model from Hugging Face on its first start.
+
+Free apps sleep after 12 hours without visitors; the next visitor wakes the app with one click. Run the tests with `uv run pytest` inside `demo/`; the model tests are skipped when the model is not downloaded. The model was trained on English text, so an Indonesian synopsis still gets a prediction, but a much less reliable one.
 
 ## Reproducibility
 

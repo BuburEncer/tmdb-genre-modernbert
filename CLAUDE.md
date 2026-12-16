@@ -8,14 +8,17 @@ Docs: docs/PRD.md (what/why), docs/design.md (how), docs/superpowers/specs/ (des
 - transformers >=5.0,<6 and iterative-stratification 0.1.9 installed in the first notebook cell;
   torch, pandas, scikit-learn, matplotlib, seaborn from the Kaggle image
 - Kaggle CLI locally to push and run notebooks
-- demo/: local Streamlit app (uv venv in demo/.venv, CPU torch); the only code that runs outside Kaggle
+- demo/: Streamlit app (uv venv in demo/.venv, CPU torch); the only code that runs outside Kaggle.
+  Deployed on Streamlit Community Cloud (main file demo/app.py, deps from demo/uv.lock); without a local
+  model it downloads the model from the public Hugging Face repo BuburEncer/tmdb-genre-modernbert
 
 ## Commands
 - Run EDA: `kaggle kernels push -p notebooks/eda`
 - Run training: `kaggle kernels push -p notebooks/modernbert`
 - Status: `kaggle kernels status ibnuqayyim/tmdb-genre-modernbert`
 - Fetch outputs: `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/`
-- Demo model: `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/modernbert` (the demo expects outputs/modernbert/model; the latest kernel version must be the v11 full run, kernel 31)
+- Demo model (optional, else the Hub copy is used): `kaggle kernels output ibnuqayyim/tmdb-genre-modernbert -p outputs/modernbert` (the latest kernel version must be the v11 full run, kernel 31)
+- Update the Hub model: `hf upload BuburEncer/tmdb-genre-modernbert outputs/modernbert/model . --include "config.json" --include "model.safetensors" --include "tokenizer*.json"`
 - Demo: `cd demo && uv run streamlit run app.py`
 - Demo tests: `cd demo && uv run pytest`
 
