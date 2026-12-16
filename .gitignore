@@ -22,8 +22,9 @@ checkpoints/
 *.pt
 *.zip
 
-# Project docs stay local
+# Project docs and slides stay local
 docs/
+*.pptx
 
 # Tools
 graphify-out/
